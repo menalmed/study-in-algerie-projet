@@ -1,0 +1,6 @@
+.env
+.pytest_cache/
+# studyinalgeria.dz interdit la reproduction sans accord écrit, et ce dépôt est public :
+# ces originaux restent en local (python src/collecter.py les télécharge).
+corpus/originaux/*_sia_*
+__pycache__/

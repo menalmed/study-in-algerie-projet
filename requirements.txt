@@ -1,0 +1,5 @@
+requests
+beautifulsoup4
+PyMuPDF
+rank_bm25
+pytest
