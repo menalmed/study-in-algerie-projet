@@ -1,0 +1,9 @@
+# Clé d'API : jamais dans le dépôt
+.env
+
+# Documents dont le site interdit la republication (voir corpus/README.md)
+corpus/originaux_locaux/
+
+.venv/
+__pycache__/
+.pytest_cache/

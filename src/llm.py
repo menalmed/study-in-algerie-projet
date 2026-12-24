@@ -1,0 +1,47 @@
+"""Appel au modèle commun du module (Groq), avec cache sur disque.
+
+La clé est lue dans la variable d'environnement GROQ_API_KEY, jamais dans le code.
+"""
+import hashlib
+import json
+import os
+import time
+
+import requests
+
+from corpus import RACINE
+
+MODELE = "openai/gpt-oss-120b"
+URL = "https://api.groq.com/openai/v1/chat/completions"
+CACHE = RACINE / "cache" / "llm_cache.json"
+ESSAIS = 3
+
+
+def appeler(messages, cache=CACHE):
+    """Renvoie le texte du modèle, ou None s'il n'y a ni clé ni réponse en cache."""
+    demande = {
+        "model": MODELE,
+        "messages": messages,
+        "temperature": 0,
+        "max_completion_tokens": 1500,
+        "response_format": {"type": "json_object"},
+    }
+    empreinte = hashlib.sha256(json.dumps(demande, sort_keys=True).encode()).hexdigest()
+    memoire = json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
+    if empreinte in memoire:
+        return memoire[empreinte]
+
+    cle = os.environ.get("GROQ_API_KEY")
+    if not cle:
+        return None
+    for essai in range(1, ESSAIS + 1):
+        reponse = requests.post(URL, headers={"Authorization": f"Bearer {cle}"}, json=demande, timeout=60)
+        if reponse.status_code != 429 or essai == ESSAIS:
+            break
+        time.sleep(float(reponse.headers.get("retry-after", 5)))
+    reponse.raise_for_status()
+    texte = reponse.json()["choices"][0]["message"]["content"]
+    memoire[empreinte] = texte
+    cache.parent.mkdir(exist_ok=True)
+    cache.write_text(json.dumps(memoire, ensure_ascii=False, indent=1), encoding="utf-8")
+    return texte
