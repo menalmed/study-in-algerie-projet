@@ -6,6 +6,7 @@ Avec GROQ_API_KEY, le modèle commun rédige la réponse à partir des passages.
 Sans clé, l'assistant montre les extraits officiels les plus proches de la question.
 """
 import argparse
+import importlib.util
 import json
 import re
 import sys
@@ -19,7 +20,7 @@ from extraction import construire_passages
 from llm import appeler
 from recherche import couverture, creer_recherche
 
-METHODE = "bm25"  # à remplacer par la meilleure méthode mesurée (src/evaluation.py)
+METHODE = "hybride"  # choisie d'après les mesures : evaluation/resultats_recherche.md
 K = 5  # passages retrouvés
 EXTRAITS = 3  # extraits montrés quand le modèle n'est pas disponible
 COUVERTURE_MIN = 0.5  # sans modèle : au moins la moitié des mots de la question retrouvés
@@ -55,8 +56,17 @@ def nombres(texte):
     return {n.lstrip("0") or "0" for n in re.findall(r"\d+", texte)}
 
 
+def methode_disponible():
+    """La recherche hybride demande sentence-transformers ; sinon on garde BM25."""
+    if importlib.util.find_spec("sentence_transformers"):
+        return METHODE
+    print("Recherche par mots seulement : installez requirements-sens.txt pour la recherche hybride.\n",
+          file=sys.stderr)
+    return "bm25"
+
+
 class Assistant:
-    def __init__(self, passages=None, methode=METHODE):
+    def __init__(self, passages=None, methode="bm25"):
         self.fiches = {f["id"]: f for f in charger_fiches()}
         self.titres = {i: f["titre"] for i, f in self.fiches.items()}
         self.passages = passages or construire_passages()
@@ -183,9 +193,9 @@ def mettre_en_forme(assistant, resultat):
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("question")
-    options.add_argument("--methode", choices=["bm25", "sens", "hybride"], default=METHODE)
+    options.add_argument("--methode", choices=["bm25", "sens", "hybride"])
     choix = options.parse_args()
-    assistant = Assistant(methode=choix.methode)
+    assistant = Assistant(methode=choix.methode or methode_disponible())
     try:
         resultat = assistant.repondre(choix.question)
     except requests.RequestException as erreur:

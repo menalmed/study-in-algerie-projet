@@ -33,6 +33,7 @@ jobs:
       - name: Comparer mots, sens et hybride
         run: |
           python src/evaluation.py --reponses
+          python src/assistant.py "Combien touche un boursier en licence chaque mois ?" | tail -3
           cat evaluation/resultats_recherche.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:

@@ -48,13 +48,28 @@ def rang(resultats, references):
 
 
 def mesurer(methodes, passages, titres, questions):
-    """{méthode: {question: rang ou None}} pour les questions qui ont une réponse."""
-    resultats = {}
+    """Pour les questions qui ont une réponse : le rang obtenu et les passages trouvés.
+
+    Renvoie {méthode: {question: rang ou None}} et {méthode: {question: identifiants}}.
+    """
+    rangs, trouves = {}, {}
     for nom in methodes:
         recherche = creer_recherche(nom, passages, titres)
-        resultats[nom] = {q["id"]: rang(recherche.chercher(q["question"], K), q["references"])
-                          for q in questions if q["references"]}
-    return resultats
+        rangs[nom], trouves[nom] = {}, {}
+        for q in questions:
+            if q["references"]:
+                resultats = recherche.chercher(q["question"], K)
+                rangs[nom][q["id"]] = rang(resultats, q["references"])
+                trouves[nom][q["id"]] = [p["id"] for p in resultats]
+    return rangs, trouves
+
+
+def tableau_passages(trouves):
+    noms = list(trouves)
+    lignes = ["| Question | " + " | ".join(noms) + " |", "|---" * (len(noms) + 1) + "|"]
+    for question in trouves[noms[0]]:
+        lignes.append(f"| {question} | " + " | ".join(", ".join(trouves[n][question]) for n in noms) + " |")
+    return "\n".join(lignes)
 
 
 def tableau(resultats, questions):
@@ -81,7 +96,9 @@ def main():
     questions = charger_questions()
     passages = construire_passages(fiches_publiees())
     titres = {f["id"]: f["titre"] for f in charger_fiches()}
-    texte = tableau(mesurer(choix.methodes, passages, titres, questions), questions)
+    rangs, trouves = mesurer(choix.methodes, passages, titres, questions)
+    texte = (tableau(rangs, questions) + "\n\n## Les 5 passages trouvés, dans l'ordre\n\n"
+             + tableau_passages(trouves))
     print(texte)
     entete = (f"# Résultats de la recherche\n\n{len(passages)} passages, 10 questions avec réponse. "
               "Chaque case donne le rang auquel l'information complète est trouvée.\n\n")
