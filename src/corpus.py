@@ -18,4 +18,4 @@ def chemin_original(fiche):
 
 
 def date_affichee(fiche):
-    return fiche["date_document"] or "date inconnue"
+    return fiche["date_document"] or "date non précisée"

@@ -1,0 +1,16 @@
+[
+  {
+    "sujet": "Nombre de photos d'identité pour l'inscription",
+    "question": "^(?!.*(séjour|bourse|héberg|chambre|visa|master|doctorat)).*photos?\\b",
+    "contexte": "inscription|candidature",
+    "sauf": "master|doctorat",
+    "valeur": "\\b(\\d+|une?|deux|trois|quatre|cinq|six)(?: \\(\\d+\\))? photos? d.identité"
+  },
+  {
+    "sujet": "Durée de séjour autorisée avec un visa",
+    "question": "(durée|jours|temps|rester|séjour).*visa|visa.*(durée|jours|temps|rester|séjour)",
+    "contexte": "",
+    "sauf": "",
+    "valeur": "\\(?90\\)? jours (?:par entrée|cumulés sur une période de six \\(06\\) mois)"
+  }
+]

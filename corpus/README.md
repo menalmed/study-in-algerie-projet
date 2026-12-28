@@ -17,10 +17,19 @@
 
 ## Dates
 
-Un document sans date imprimée ou affichée porte « date inconnue ». L'indice disponible (date du
+La date vient, dans l'ordre : du document lui-même, des métadonnées de la page, puis du plan du site
+(sitemap) publié par l'organisme. C'est ainsi que D06, D07 et D08 ont été datés ; une copie du plan est
+dans `preuves_dates/`.
+
+Trois documents restent sans date fiable (D01, D10, D13) : ils portent « date non précisée » dans les
+fiches et dans les réponses. L'indice disponible (date du
 fichier, événement cité) est noté à part et n'est pas présenté comme une date officielle.
 
 ## Contradictions repérées entre les sources
+
+Pour les photos et la durée de séjour, l'assistant affiche toutes les valeurs avec leur source et leur
+date (`src/contradictions.py`). La priorité va à la source datée la plus récente de l'établissement
+nommé dans la question. Sans établissement nommé, aucune valeur n'est choisie.
 
 | Sujet | Versions |
 |---|---|

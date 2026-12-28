@@ -6,7 +6,7 @@ Fichier produit par `python src/collecte.py` à partir de `fiches.json` : ne pas
 
 - **Organisme** : Ministère algérien de l'Enseignement supérieur (MESRS), diffusé par l'Ambassade d'Algérie à Berne
 - **Adresse** : <https://ambassade-algerie.ch/medias/study_in_algeria_fr.pdf>
-- **Date du document** : date inconnue (Aucune date imprimée ; fichier PDF modifié le 2025-04-06 ; cite un décret du 20 février 2025)
+- **Date du document** : date non précisée (Aucune date imprimée ; fichier PDF modifié le 2025-04-06 ; cite un décret du 20 février 2025)
 - **Date de collecte** : 2026-12-24
 - **Année universitaire** : non précisée
 - **Fichier d'origine** : `D01_guide_study_in_algeria.pdf` (dans le dépôt : oui)
@@ -60,18 +60,18 @@ Fichier produit par `python src/collecte.py` à partir de `fiches.json` : ne pas
 
 - **Organisme** : Ministère algérien de l'Enseignement supérieur (MESRS)
 - **Adresse** : <https://www.mesrs.dz/fr/espace-etudiant/statut-etudiant-etranger/>
-- **Date du document** : date inconnue (Aucune date sur la page)
+- **Date du document** : 2022-03-02 (Date de dernière modification publiée par le site dans son plan (sitemap), copie dans preuves_dates/)
 - **Date de collecte** : 2026-12-24
 - **Année universitaire** : non précisée
 - **Fichier d'origine** : `D06_mesrs_statut_etudiant_etranger.html` (dans le dépôt : oui)
 - **Empreinte SHA-256** : `7018a117c96bdd073f421b279901ae56069c8c3bbc2819d12c9a29204a26df38`
-- **Remarque** : Page probablement antérieure au décret 25-83 de 2025 : les pièces demandées diffèrent de D01.
+- **Remarque** : Page antérieure au décret 25-83 de 2025 : les pièces demandées diffèrent de D01.
 
 ## D07 : Plateformes des équivalences
 
 - **Organisme** : Ministère algérien de l'Enseignement supérieur (MESRS)
 - **Adresse** : <https://www.mesrs.dz/fr/espace-etudiant/plateforme-equivalence/>
-- **Date du document** : date inconnue (Aucune date sur la page ; mentionne une procédure valable depuis le 10/02/2022)
+- **Date du document** : 2024-07-08 (Date de dernière modification publiée par le site dans son plan (sitemap), copie dans preuves_dates/)
 - **Date de collecte** : 2026-12-24
 - **Année universitaire** : non précisée
 - **Fichier d'origine** : `D07_mesrs_equivalences.html` (dans le dépôt : oui)
@@ -82,7 +82,7 @@ Fichier produit par `python src/collecte.py` à partir de `fiches.json` : ne pas
 
 - **Organisme** : Ministère algérien de l'Enseignement supérieur (MESRS)
 - **Adresse** : <https://www.mesrs.dz/fr/mobilite-entrante-formation-des-etudiants-internationaux/>
-- **Date du document** : date inconnue (Aucune date sur la page ; mentionne des événements de fin 2022)
+- **Date du document** : 2023-09-04 (Date de dernière modification publiée par le site dans son plan (sitemap), copie dans preuves_dates/)
 - **Date de collecte** : 2026-12-24
 - **Année universitaire** : non précisée
 - **Fichier d'origine** : `D08_mesrs_mobilite_entrante.html` (dans le dépôt : oui)
@@ -103,7 +103,7 @@ Fichier produit par `python src/collecte.py` à partir de `fiches.json` : ne pas
 
 - **Organisme** : Ambassade d'Algérie à Berne
 - **Adresse** : <https://ambassade-algerie.ch/affaires-consulaires/visas.html>
-- **Date du document** : date inconnue (Aucune date sur la page ; le serveur indique une modification du fichier le 2026-02-19)
+- **Date du document** : date non précisée (Aucune date sur la page ; le serveur indique une modification du fichier le 2026-02-19)
 - **Date de collecte** : 2026-12-24
 - **Année universitaire** : non précisée
 - **Fichier d'origine** : `D10_ambassade_visas.html` (dans le dépôt : oui)
@@ -135,7 +135,7 @@ Fichier produit par `python src/collecte.py` à partir de `fiches.json` : ne pas
 
 - **Organisme** : MESRS, plateforme Study in Algeria
 - **Adresse** : <https://studyinalgeria.dz/pages/17158>
-- **Date du document** : date inconnue (La page affiche le 2025-03-20 mais décrit l'échéancier 2026 : date de mise à jour inconnue)
+- **Date du document** : date non précisée (La page affiche le 2025-03-20 mais décrit l'échéancier 2026 : date de mise à jour non précisée)
 - **Date de collecte** : 2026-12-24
 - **Année universitaire** : 2026-2027
 - **Fichier d'origine** : `D13_sia_echeancier_2026.html` (dans le dépôt : non, à télécharger avec `src/collecte.py`)
