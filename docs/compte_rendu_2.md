@@ -1,4 +1,4 @@
-# Compte rendu 2
+# Compte rendu 2 : recherche documentaire, évaluation et réponses sourcées
 
 ## Ce qui a été réalisé
 

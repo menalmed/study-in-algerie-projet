@@ -1,6 +1,10 @@
-# Study in Algeria : assistant pour les étudiants mauritaniens
+# Assistant d'accueil et d'orientation des étudiants mauritaniens en Algérie
 
-Projet 3 du module RCR (M1 IA, Université Constantine 2). L'assistant répond aux questions
+**Collecte, structuration et réponses sourcées**
+
+Projet 3 du module RCR, Master 1 Intelligence Artificielle, Université Constantine 2 – Abdelhamid Mehri.
+
+L'assistant répond aux questions
 pratiques d'un étudiant mauritanien qui veut étudier en Algérie. Il cite toujours le document
 officiel utilisé et sa date, ou dit qu'il ne trouve pas l'information.
 
