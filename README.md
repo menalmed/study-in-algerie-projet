@@ -12,7 +12,7 @@ officiel utilisé et sa date, ou dit qu'il ne trouve pas l'information.
 | Étape | Contenu | État |
 |---|---|---|
 | Compte rendu 1 | Documents archivés avec leurs fiches, prototype minimal | fait |
-| Compte rendu 2 | 12 questions annotées, comparaison BM25 / embeddings, format imposé de la réponse | à faire |
+| Compte rendu 2 | 12 questions annotées, comparaison BM25 / embeddings, format imposé de la réponse | code fait, mesures du sens et du modèle commun à lancer dans Colab |
 | Compte rendu 3 | Interface web, comparaison avec une IA seule, rapport, présentation | à faire |
 
 ## Installation
@@ -47,8 +47,20 @@ python src/assistant.py "Quelles pièces fournir pour la carte de séjour ?"
 export GROQ_API_KEY="..."      # Windows PowerShell : $env:GROQ_API_KEY="..."
 ```
 
+Choisir la recherche : `--methode bm25` (par défaut), `sens` ou `hybride`. Les deux dernières
+demandent `pip install -r requirements-sens.txt`.
+
 Les réponses du modèle sont gardées dans `cache/llm_cache.json` : la même question ne consomme pas
 un deuxième appel.
+
+Mesurer la recherche sur les 12 questions :
+
+```bash
+python src/evaluation.py --methodes bm25     # sans modèle d'embeddings
+python src/evaluation.py --reponses          # bm25, sens, hybride, puis les réponses
+```
+
+Sans rien installer : ouvrir [le notebook dans Google Colab](https://colab.research.google.com/github/menalmed/study-in-algerie-projet/blob/main/notebooks/partie2_colab.ipynb).
 
 Lancer les tests (sans réseau ni clé) :
 
@@ -63,15 +75,15 @@ question
    |
    |-- demande de prédire une décision ? ----------> refus
    v
-BM25 : les 5 passages les plus proches
+recherche : les 5 passages les plus proches
    |
-   |-- moins de la moitié des mots retrouvés ? ----> refus
-   v
-modèle commun (ou extraits si pas de clé)
+   |-- avec clé : le modèle commun rédige
+   |      |-- information absente, ou aucune citation d'un passage fourni ? --> refus
    |
-   |-- aucune citation d'un passage fourni ? ------> refus
+   |-- sans clé : extraits
+   |      |-- moins de la moitié des mots de la question retrouvés ? ---------> refus
    v
-réponse + documents cités avec leur date
+(a) réponse courte  (b) explication  (c) documents et dates  (d) confiance et limites
 ```
 
 | Fichier | Rôle |
@@ -80,14 +92,18 @@ réponse + documents cités avec leur date
 | `corpus/FICHES.md` | Les mêmes fiches, en version lisible |
 | `src/collecte.py` | Télécharge et archive les documents |
 | `src/extraction.py` | Transforme PDF et pages web en passages courts |
-| `src/recherche.py` | Recherche par mots (BM25) |
+| `corpus/passages.json` | Les passages, avec leur source, leur page et leur date |
+| `src/recherche.py` | Recherche par mots (BM25), par le sens (E5) et hybride |
 | `src/llm.py` | Appel au modèle commun, avec cache |
 | `src/assistant.py` | Répond, cite ou refuse |
+| `src/evaluation.py` | Mesure la recherche et rejoue les 12 questions |
+| `evaluation/questions.json` | Les 12 questions, la réponse attendue et le passage de référence |
+| `notebooks/partie2_colab.ipynb` | Lance les mesures dans Google Colab |
 | `tests/` | Vérifications automatiques |
 
 ## Ajouter un document
 
 1. Ajouter sa fiche dans `corpus/fiches.json` (sans `sha256` ni `date_collecte`).
-2. Lancer `python src/collecte.py`.
+2. Lancer `python src/collecte.py`, puis `python src/extraction.py`.
 
 Pour une page web, `debut` et `fin` sont les phrases entre lesquelles se trouve le texte utile.

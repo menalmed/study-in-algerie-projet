@@ -15,6 +15,7 @@ MODELE = "openai/gpt-oss-120b"
 URL = "https://api.groq.com/openai/v1/chat/completions"
 CACHE = RACINE / "cache" / "llm_cache.json"
 ESSAIS = 3
+compteur = {"appels": 0}  # appels réellement envoyés, à noter dans le rapport
 
 
 def appeler(messages, cache=CACHE):
@@ -23,7 +24,8 @@ def appeler(messages, cache=CACHE):
         "model": MODELE,
         "messages": messages,
         "temperature": 0,
-        "max_completion_tokens": 1500,
+        "max_completion_tokens": 2000,
+        "reasoning_effort": "low",
         "response_format": {"type": "json_object"},
     }
     empreinte = hashlib.sha256(json.dumps(demande, sort_keys=True).encode()).hexdigest()
@@ -35,6 +37,7 @@ def appeler(messages, cache=CACHE):
     if not cle:
         return None
     for essai in range(1, ESSAIS + 1):
+        compteur["appels"] += 1
         reponse = requests.post(URL, headers={"Authorization": f"Bearer {cle}"}, json=demande, timeout=60)
         if reponse.status_code != 429 or essai == ESSAIS:
             break

@@ -4,15 +4,18 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import assistant as module_assistant
 import llm
-from assistant import Assistant
+from assistant import Assistant, mettre_en_forme
 from corpus import charger_fiches, chemin_original
-from extraction import construire_passages, decouper
+from evaluation import charger_questions, contient, rang
+from extraction import PASSAGES, construire_passages, decouper
+from recherche import RechercheBM25, RechercheHybride, RechercheSens
 
 PUBLIES = [f for f in charger_fiches() if f["diffusion"] == "depot"]
 
@@ -27,7 +30,9 @@ def sans_modele(monkeypatch):
     monkeypatch.setattr(module_assistant, "appeler", lambda messages: None)
 
 
-def faux_modele(monkeypatch, **reponse):
+def faux_modele(monkeypatch, **changements):
+    reponse = {"trouve": True, "reponse_courte": "Réponse", "explication": "Explication",
+               "passages": [], "contradiction": ""} | changements
     monkeypatch.setattr(module_assistant, "appeler", lambda messages: json.dumps(reponse))
 
 
@@ -79,6 +84,7 @@ def test_reponse_sans_modele_cite_sa_source(assistant, sans_modele):
 
 @pytest.mark.parametrize("question", [
     "Serai-je acceptée en master dans cette université ?",
+    "Vais-je obtenir mon visa ?",
     "Quelle est la recette du couscous aux légumes ?",
 ])
 def test_refus(assistant, sans_modele, question):
@@ -89,14 +95,14 @@ def test_refus(assistant, sans_modele, question):
 def test_reponse_du_modele_avec_citation(assistant, monkeypatch):
     question = "Quelles pièces fournir pour la carte de séjour ?"
     premier = assistant.recherche.chercher(question, 5)[0]["id"]
-    faux_modele(monkeypatch, trouve=True, reponse="Réponse", passages=[premier])
+    faux_modele(monkeypatch, passages=[premier])
     resultat = assistant.repondre(question)
     assert resultat["mode"] == "modele" and [p["id"] for p in resultat["cites"]] == [premier]
 
 
 @pytest.mark.parametrize("passages", [[], ["D99-01"]])
 def test_reponse_du_modele_sans_source_valable_refusee(assistant, monkeypatch, passages):
-    faux_modele(monkeypatch, trouve=True, reponse="Invention", passages=passages)
+    faux_modele(monkeypatch, passages=passages)
     assert assistant.repondre("Quelles pièces fournir pour la carte de séjour ?")["mode"] == "refus"
 
 
@@ -120,3 +126,73 @@ def test_cache_et_attente_apres_429(monkeypatch, tmp_path):
     monkeypatch.delenv("GROQ_API_KEY")
     assert llm.appeler(messages, cache) == "{}"  # rejoué sans clé ni réseau
     assert "cle-de-test" not in cache.read_text()
+
+
+def test_question_pratique_non_refusee(assistant, sans_modele):
+    assert assistant.repondre("Comment vais-je obtenir la carte de séjour ?")["mode"] == "extrait"
+
+
+def test_format_impose_et_limites(assistant, monkeypatch):
+    question = "Quelles pièces fournir pour la carte de séjour ?"
+    premier = assistant.recherche.chercher(question, 5)[0]["id"]
+    faux_modele(monkeypatch, passages=[premier], reponse_courte="Il faut 777 documents.")
+    resultat = assistant.repondre(question)
+    texte = mettre_en_forme(assistant, resultat)
+    assert all(partie in texte for partie in ("(a)", "(b)", "(c)", "(d)", "à confirmer"))
+    assert resultat["confiance"] == "faible" and "777" in resultat["limites"][0]
+
+
+def test_contradiction_signalee(assistant, monkeypatch):
+    question = "Quelles pièces fournir pour la carte de séjour ?"
+    premier = assistant.recherche.chercher(question, 5)[0]["id"]
+    faux_modele(monkeypatch, passages=[premier], contradiction="deux versions")
+    resultat = assistant.repondre(question)
+    assert "deux versions" in resultat["limites"][0] and resultat["confiance"] != "élevée"
+
+
+def test_12_questions_annotees():
+    questions = charger_questions()
+    types = [q["type"] for q in questions]
+    assert len(questions) == 12
+    assert types.count("hors périmètre") == 2 and types.count("datée") == 1
+    passages = construire_passages(PUBLIES)
+    for q in questions:
+        assert q["reponse_attendue"]
+        for possibles in q["references"]:
+            for reference in possibles:
+                assert any(contient(p, reference) for p in passages), (q["id"], reference)
+
+
+def test_passages_json_a_jour():
+    assert json.loads(PASSAGES.read_text(encoding="utf-8")) == construire_passages(PUBLIES)
+
+
+def test_rang_question_combinee():
+    resultats = [{"document": "A", "texte": "un"}, {"document": "B", "texte": "deux"}]
+    assert rang(resultats, [[["A", "un"]], [["B", "deux"]]]) == 2
+    assert rang(resultats, [[["A", "un"]], [["C", "trois"]]]) is None
+
+
+class FauxEncodeur:
+    """Vecteurs choisis à la main : « logement » et « hébergement » sont proches."""
+    appels = 0
+
+    def encode(self, textes, normalize_embeddings):
+        self.appels += len(textes)
+        return np.array([[1.0, 0.0] if "logement" in t or "hébergement" in t else [0.0, 1.0] for t in textes])
+
+
+def test_recherche_par_le_sens_et_hybride(tmp_path):
+    titres = {"X": "Titre"}
+    passages = [{"id": "X-1", "document": "X", "texte": "dossier hébergement"},
+                {"id": "X-2", "document": "X", "texte": "bourse mensuelle"},
+                {"id": "X-3", "document": "X", "texte": "visa"}]
+    encodeur, fichier = FauxEncodeur(), tmp_path / "v.npz"
+    sens = RechercheSens(passages, titres, encodeur, fichier)
+    assert sens.chercher("un logement", 1)[0]["id"] == "X-1"
+    avant = encodeur.appels
+    # Un deuxième lancement relit les vecteurs du disque.
+    sens = RechercheSens(passages, titres, encodeur, fichier)
+    assert sens.chercher("un logement", 1)[0]["id"] == "X-1" and encodeur.appels == avant
+    hybride = RechercheHybride(RechercheBM25(passages, titres), sens)
+    assert hybride.chercher("un logement", 1)[0]["id"] == "X-1"

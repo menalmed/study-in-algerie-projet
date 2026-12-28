@@ -1,15 +1,20 @@
 """Étape 2 : transformer les documents en passages courts.
 
-Chaque passage garde l'identifiant de son document et son numéro de page.
+Chaque passage garde son document, sa page, sa date et sa source.
+
+    python src/extraction.py      (écrit corpus/passages.json)
 """
+import json
 import re
 
 import pdfplumber
 from bs4 import BeautifulSoup, Comment
 
-from corpus import CORPUS, charger_fiches, chemin_original
+from corpus import CORPUS, charger_fiches, chemin_original, date_affichee
 
 MOTS_MAX = 130  # taille visée d'un passage
+MOTS_MIN = 12  # en dessous, un passage est joint au suivant (titre isolé)
+PASSAGES = CORPUS / "passages.json"
 # Début d'une section : « A - Bourse », « 2) Formalités », « 1. Concernant », une question...
 TITRE = re.compile(r"^([A-G] ?- |\d\) |\d\. |Pour une candidature|Période \d).*|.*\?$")
 BLOCS = ["p", "div", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6",
@@ -94,9 +99,10 @@ def decouper(texte, mots_max=MOTS_MAX):
     passages, courant, titre = [], [], None
     for ligne in texte.splitlines():
         if TITRE.match(ligne):
-            if courant:
+            if nombre_mots(courant) >= MOTS_MIN:
                 passages.append(courant)
-            titre, courant = ligne, []
+                courant = []
+            titre = ligne
         elif courant and nombre_mots(courant + [ligne]) > mots_max:
             # Une ligne « ... comme suit : » part avec la liste qu'elle annonce.
             annonce = [courant.pop()] if courant[-1].endswith(":") and len(courant) > 1 else []
@@ -107,6 +113,10 @@ def decouper(texte, mots_max=MOTS_MAX):
     if courant:
         passages.append(courant)
     return ["\n".join(p) for p in passages]
+
+
+def fiches_publiees():
+    return [f for f in charger_fiches() if f["diffusion"] == "depot"]
 
 
 def construire_passages(fiches=None):
@@ -122,6 +132,15 @@ def construire_passages(fiches=None):
                     "id": f"{fiche['id']}-{numero:02d}",
                     "document": fiche["id"],
                     "page": page,
+                    "date": date_affichee(fiche),
+                    "source": fiche["url"],
                     "texte": morceau,
                 })
     return passages
+
+
+if __name__ == "__main__":
+    # Seuls les documents publiables sont écrits dans le dépôt.
+    resultat = construire_passages(fiches_publiees())
+    PASSAGES.write_text(json.dumps(resultat, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(len(resultat), "passages écrits dans", PASSAGES)

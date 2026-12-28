@@ -1,0 +1,2 @@
+# Recherche par le sens (déjà présent dans Google Colab)
+sentence-transformers>=3
