@@ -96,6 +96,8 @@ recherche : les 5 passages les plus proches
 | `src/recherche.py` | Recherche par mots (BM25), par le sens (E5) et hybride |
 | `src/llm.py` | Appel au modèle commun, avec cache |
 | `src/assistant.py` | Répond, cite ou refuse |
+| `src/contradictions.py` | Affiche les valeurs différentes d'une source à l'autre et la priorité |
+| `corpus/sujets_compares.json` | Les sujets surveillés pour les contradictions |
 | `src/evaluation.py` | Mesure la recherche et rejoue les 12 questions |
 | `evaluation/questions.json` | Les 12 questions, la réponse attendue et le passage de référence |
 | `notebooks/partie2_colab.ipynb` | Lance les mesures dans Google Colab |
