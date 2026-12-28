@@ -12,7 +12,7 @@ officiel utilisé et sa date, ou dit qu'il ne trouve pas l'information.
 | Étape | Contenu | État |
 |---|---|---|
 | Compte rendu 1 | Documents archivés avec leurs fiches, prototype minimal | fait |
-| Compte rendu 2 | 12 questions annotées, comparaison BM25 / embeddings, format imposé de la réponse | code fait, mesures du sens et du modèle commun à lancer dans Colab |
+| Compte rendu 2 | 12 questions annotées, comparaison BM25 / embeddings, format imposé de la réponse | fait, sauf l'essai du modèle commun (pas encore de clé) |
 | Compte rendu 3 | Interface web, comparaison avec une IA seule, rapport, présentation | à faire |
 
 ## Installation
@@ -47,8 +47,8 @@ python src/assistant.py "Quelles pièces fournir pour la carte de séjour ?"
 export GROQ_API_KEY="..."      # Windows PowerShell : $env:GROQ_API_KEY="..."
 ```
 
-Choisir la recherche : `--methode bm25` (par défaut), `sens` ou `hybride`. Les deux dernières
-demandent `pip install -r requirements-sens.txt`.
+La recherche hybride est utilisée par défaut si `pip install -r requirements-sens.txt` a été fait,
+sinon la recherche par mots. Pour choisir : `--methode bm25`, `sens` ou `hybride`.
 
 Les réponses du modèle sont gardées dans `cache/llm_cache.json` : la même question ne consomme pas
 un deuxième appel.
@@ -60,7 +60,8 @@ python src/evaluation.py --methodes bm25     # sans modèle d'embeddings
 python src/evaluation.py --reponses          # bm25, sens, hybride, puis les réponses
 ```
 
-Sans rien installer : ouvrir [le notebook dans Google Colab](https://colab.research.google.com/github/menalmed/study-in-algerie-projet/blob/main/notebooks/partie2_colab.ipynb).
+Sans rien installer : onglet **Actions** du dépôt, **Mesures**, **Run workflow**, ou bien ouvrir
+[le notebook dans Google Colab](https://colab.research.google.com/github/menalmed/study-in-algerie-projet/blob/main/notebooks/partie2_colab.ipynb).
 
 Lancer les tests (sans réseau ni clé) :
 
@@ -100,6 +101,8 @@ recherche : les 5 passages les plus proches
 | `corpus/sujets_compares.json` | Les sujets surveillés pour les contradictions |
 | `src/evaluation.py` | Mesure la recherche et rejoue les 12 questions |
 | `evaluation/questions.json` | Les 12 questions, la réponse attendue et le passage de référence |
+| `evaluation/resultats_recherche.md` | Le tableau des résultats |
+| `.github/workflows/mesures.yml` | Lance les tests et les mesures sur GitHub |
 | `notebooks/partie2_colab.ipynb` | Lance les mesures dans Google Colab |
 | `tests/` | Vérifications automatiques |
 
