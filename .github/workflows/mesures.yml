@@ -1,0 +1,42 @@
+# Lance les tests et compare les recherches sur les serveurs de GitHub.
+# Aucune clé n'est utilisée. Les résultats se téléchargent en bas de la page de l'exécution.
+name: Mesures
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mesures.yml
+      - corpus/**
+      - evaluation/questions.json
+      - src/**
+
+permissions:
+  contents: read
+
+jobs:
+  mesures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer
+        run: |
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt -r requirements-sens.txt
+      - name: Tests
+        run: python -m pytest -q
+      - name: Comparer mots, sens et hybride
+        run: |
+          python src/evaluation.py --reponses
+          cat evaluation/resultats_recherche.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resultats
+          path: |
+            evaluation/
+            cache/
