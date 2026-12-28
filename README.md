@@ -17,7 +17,7 @@ officiel utilisé et sa date, ou dit qu'il ne trouve pas l'information.
 |---|---|---|
 | Compte rendu 1 | Documents archivés avec leurs fiches, prototype minimal | fait |
 | Compte rendu 2 | 12 questions annotées, comparaison BM25 / embeddings, format imposé de la réponse | fait, sauf l'essai du modèle commun (pas encore de clé) |
-| Compte rendu 3 | Interface web, comparaison avec une IA seule, rapport, présentation | à faire |
+| Compte rendu 3 | Interface web, comparaison avec une IA seule, rapport, présentation | interface faite, le reste à faire |
 
 ## Installation
 
@@ -41,6 +41,12 @@ Poser une question :
 
 ```bash
 python src/assistant.py "Quelles pièces fournir pour la carte de séjour ?"
+```
+
+Ou ouvrir l'interface web (question, réponse, documents cités, passages retrouvés) :
+
+```bash
+streamlit run app.py
 ```
 
 - **Sans clé**, l'assistant affiche les trois extraits officiels les plus proches, avec leurs sources.
@@ -103,6 +109,7 @@ recherche : les 5 passages les plus proches
 | `src/assistant.py` | Répond, cite ou refuse |
 | `src/contradictions.py` | Affiche les valeurs différentes d'une source à l'autre et la priorité |
 | `corpus/sujets_compares.json` | Les sujets surveillés pour les contradictions |
+| `app.py` | L'interface web |
 | `src/evaluation.py` | Mesure la recherche et rejoue les 12 questions |
 | `evaluation/questions.json` | Les 12 questions, la réponse attendue et le passage de référence |
 | `evaluation/resultats_recherche.md` | Le tableau des résultats |
