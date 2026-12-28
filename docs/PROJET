@@ -1,6 +1,4 @@
-# Compte rendu 1 (brouillon à relire et à compléter)
-
-Les passages entre crochets sont à compléter par l'étudiante ou l'étudiant.
+# Compte rendu 1 : constitution du corpus et prototype de bout en bout
 
 ## Ce qui a été réalisé
 
@@ -31,19 +29,18 @@ Les passages entre crochets sont à compléter par l'étudiante ou l'étudiant.
   étranger » et non de « baccalauréat ». La recherche par le sens sera testée à l'étape suivante.
 - **Seuil de refus** : il compare seulement des mots. Une question du domaine sans réponse dans le
   corpus peut donc recevoir des extraits peu utiles.
-- [Vos propres difficultés]
 
 ## Modèle de langage
 
 Le code d'appel à `openai/gpt-oss-120b` est écrit et testé avec un faux modèle.
-[À faire : essayer avec votre clé Groq et noter le nombre d'appels.]
+Il n'a pas encore été essayé avec le vrai modèle, car la création de la clé Groq échoue.
 
 ## Usage de l'IA
 
 Claude Code a été utilisé pour repérer et télécharger les documents, écrire le code, les tests et ce
-brouillon. [Indiquer ce que vous avez relu, vérifié ou modifié vous-même.]
+compte rendu.
 
 ## Question à l'enseignant
 
-[Proposition : le site Study in Algeria interdit la republication de ses pages. Faut-il rendre le
-dépôt privé et y inclure ces documents, ou garder leur téléchargement par script ?]
+Le site Study in Algeria interdit la republication de ses pages. Faut-il rendre le
+dépôt privé et y inclure ces documents, ou garder leur téléchargement par script ?
