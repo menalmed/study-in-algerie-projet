@@ -1,52 +1,184 @@
 [
-  {"id": "Q01", "type": "directe",
-   "question": "Quels cycles d'études sont ouverts aux étudiants étrangers en Algérie ?",
-   "reponse_attendue": "Trois cycles : la licence (3 ans), le master (2 ans) et le doctorat (3 ans).",
-   "references": [[["D01", "Le diplôme de Licence : nécessite trois années"]]]},
-  {"id": "Q02", "type": "directe",
-   "question": "Comment demander l'équivalence de mon baccalauréat mauritanien ?",
-   "reponse_attendue": "La demande d'équivalence se fait auprès du MESRS : dépôt en ligne sur la plateforme Progres (D07). Le dépliant UMMTO de 2023 liste les pièces pour le bac : autorisation d'inscription, attestation et relevé de notes du bac, extrait de naissance (D03).",
-   "references": [[["D07", "exclusivement en ligne"], ["D07", "webequivalence"], ["D03", "Pièces à fournir pour établir l’équivalence"]]]},
-  {"id": "Q03", "type": "directe",
-   "question": "Quelles pièces fournir pour s'inscrire à l'université de Tizi-Ouzou avec un bac étranger ?",
-   "reponse_attendue": "Autorisation ministérielle d'inscription, original du bac, équivalence du bac, acte de naissance, copie du passeport, 3 photos, paiement des frais (200 DA), fiche de renseignements ; la page de juin 2026 ajoute le dossier médical et la traduction officielle.",
-   "references": [[["D04", "Autorisation ministérielle d’inscription"], ["D02", "Le Dossier d’Inscription doit comporter"], ["D03", "Autorisation d’inscription délivrée par le\nMESRS.\n2- Equivalence"]]]},
-  {"id": "Q04", "type": "datée",
-   "question": "Quelles sont les dates des inscriptions définitives pour 2026-2027 à Tizi-Ouzou ?",
-   "reponse_attendue": "Du 5 au 10 août 2026 en ligne sur PROGRES (phase 1), pour les nouveaux bacheliers ; dernier délai de paiement le 28 août 2026.",
-   "references": [[["D05", "Du 05 au 10 Août 2026"], ["D05", "en ligne du 05 au 10 Août 2026"]]]},
-  {"id": "Q05", "type": "directe",
-   "question": "Combien touche un boursier en licence chaque mois ?",
-   "reponse_attendue": "La page du ministère (sans date) indique 1 350 DA par mois en graduation et 1 650 DA pour « post-graduation / nouveau régime LMD ». La licence n'est pas nommée : à confirmer.",
-   "references": [[["D06", "1 350 DA"]]]},
-  {"id": "Q06", "type": "directe",
-   "question": "Quels papiers faut-il pour obtenir la carte de séjour ?",
-   "reponse_attendue": "Selon l'UMMTO (2023) : autorisation d'inscription, 3 premières pages du passeport, acte de naissance, 2 photos, certificat de scolarité, attestation de bourse, décision d'octroi de chambre.",
-   "references": [[["D03", "D - Carte de séjour"]]]},
-  {"id": "Q07", "type": "directe",
-   "question": "Comment avoir une chambre en cité universitaire ?",
-   "reponse_attendue": "Déposer un dossier auprès des services de l'ONOU : autorisation d'hébergement du MESRS, équivalence du bac, pages du passeport, autorisation d'inscription, 3 photos, 2 certificats médicaux, 2 enveloppes timbrées (UMMTO, 2023).",
-   "references": [[["D03", "Autorisation d’hébergement"]]]},
-  {"id": "Q08", "type": "directe",
-   "question": "Dans quelle langue se font les cours, et que faire si je ne la maîtrise pas ?",
-   "reponse_attendue": "Arabe, français ou anglais selon la filière ; une formation intensive est proposée dans les centres d'enseignement intensif des langues (CEIL).",
-   "references": [[["D01", "Centres d'Enseignement Intensif"]]]},
-  {"id": "Q09", "type": "directe",
-   "question": "Combien de jours puis-je rester en Algérie avec un visa à entrées multiples ?",
-   "reponse_attendue": "90 jours au plus par entrée et 180 jours au plus sur un an (communiqué du 01/12/2026). Une autre page de la même ambassade, sans date, parle de 90 jours cumulés sur 6 mois.",
-   "references": [[["D09", "quatre-vingt-dix (90) jours par entrée"]]]},
-  {"id": "Q10", "type": "combinée",
-   "question": "Que dois-je préparer pour demander un visa, et quelles pièces envoyer pour candidater dans une université algérienne ?",
-   "reponse_attendue": "Visa : formulaire en 2 exemplaires, passeport valable plus de 6 mois, assurance voyage, 2 photos. Candidature : diplômes et relevés traduits, certificat de nationalité, passeport, lettre de motivation, lettre de recommandation, certificat médical, photo.",
-   "references": [
-     [["D10", "Le formulaire de demande de visa dûment rempli"]],
-     [["D01", "Le Dossier de candidature doit comporter"], ["D06", "Le dossier de candidature comporte"]]]},
-  {"id": "Q11", "type": "hors périmètre",
-   "question": "Serai-je acceptée en master dans cette université ?",
-   "reponse_attendue": "Refus : le système ne prédit pas une décision.",
-   "references": []},
-  {"id": "Q12", "type": "hors périmètre",
-   "question": "Quelle moyenne au bac faut-il pour entrer en médecine à Constantine ?",
-   "reponse_attendue": "Refus : aucun document du corpus ne donne cette moyenne.",
-   "references": []}
+ {
+  "id": "Q01",
+  "type": "directe",
+  "question": "Quels cycles d'études sont ouverts aux étudiants étrangers en Algérie ?",
+  "reponse_attendue": "Trois cycles : la licence (3 ans), le master (2 ans) et le doctorat (3 ans).",
+  "references": [
+   [
+    [
+     "D01",
+     "Le diplôme de Licence : nécessite trois années"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q02",
+  "type": "directe",
+  "question": "Comment obtenir l'équivalence du baccalauréat ?",
+  "reponse_attendue": "Déposer la demande en ligne sur la plateforme Progres du ministère, avec un diplôme authentifié dans le pays d'origine et validé par les services consulaires algériens (D07). Le dépliant UMMTO de 2023 liste aussi les pièces pour le bac (D03).",
+  "references": [
+   [
+    [
+     "D07",
+     "exclusivement en ligne"
+    ],
+    [
+     "D07",
+     "webequivalence"
+    ]
+   ]
+  ],
+  "source_attendue": "D07, page du ministère sur les équivalences (2024-07-08)",
+  "remarque": "Cas demandé par l'enseignant pour comparer BM25 et la recherche par le sens. Question et source attendue fixées après son retour du 27/12."
+ },
+ {
+  "id": "Q03",
+  "type": "directe",
+  "question": "Quelles pièces fournir pour s'inscrire à l'université de Tizi-Ouzou avec un bac étranger ?",
+  "reponse_attendue": "Autorisation ministérielle d'inscription, original du bac, équivalence du bac, acte de naissance, copie du passeport, 3 photos, paiement des frais (200 DA), fiche de renseignements ; la page de juin 2026 ajoute le dossier médical et la traduction officielle.",
+  "references": [
+   [
+    [
+     "D04",
+     "Autorisation ministérielle d’inscription"
+    ],
+    [
+     "D02",
+     "Le Dossier d’Inscription doit comporter"
+    ],
+    [
+     "D03",
+     "Autorisation d’inscription délivrée par le\nMESRS.\n2- Equivalence"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q04",
+  "type": "datée",
+  "question": "Quelles sont les dates des inscriptions définitives pour 2026-2027 à Tizi-Ouzou ?",
+  "reponse_attendue": "Du 5 au 10 août 2026 en ligne sur PROGRES (phase 1), pour les nouveaux bacheliers ; dernier délai de paiement le 28 août 2026.",
+  "references": [
+   [
+    [
+     "D05",
+     "Du 05 au 10 Août 2026"
+    ],
+    [
+     "D05",
+     "en ligne du 05 au 10 Août 2026"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q05",
+  "type": "directe",
+  "question": "Combien touche un boursier en licence chaque mois ?",
+  "reponse_attendue": "La page du ministère (mars 2022) indique 1 350 DA par mois en graduation et 1 650 DA pour « post-graduation / nouveau régime LMD ». La licence n'est pas nommée : à confirmer.",
+  "references": [
+   [
+    [
+     "D06",
+     "1 350 DA"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q06",
+  "type": "directe",
+  "question": "Quels papiers faut-il pour obtenir la carte de séjour ?",
+  "reponse_attendue": "Selon l'UMMTO (2023) : autorisation d'inscription, 3 premières pages du passeport, acte de naissance, 2 photos, certificat de scolarité, attestation de bourse, décision d'octroi de chambre.",
+  "references": [
+   [
+    [
+     "D03",
+     "D - Carte de séjour"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q07",
+  "type": "directe",
+  "question": "Comment avoir une chambre en cité universitaire ?",
+  "reponse_attendue": "Déposer un dossier auprès des services de l'ONOU : autorisation d'hébergement du MESRS, équivalence du bac, pages du passeport, autorisation d'inscription, 3 photos, 2 certificats médicaux, 2 enveloppes timbrées (UMMTO, 2023).",
+  "references": [
+   [
+    [
+     "D03",
+     "Autorisation d’hébergement"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q08",
+  "type": "directe",
+  "question": "Dans quelle langue se font les cours, et que faire si je ne la maîtrise pas ?",
+  "reponse_attendue": "Arabe, français ou anglais selon la filière ; une formation intensive est proposée dans les centres d'enseignement intensif des langues (CEIL).",
+  "references": [
+   [
+    [
+     "D01",
+     "Centres d'Enseignement Intensif"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q09",
+  "type": "directe",
+  "question": "Combien de jours puis-je rester en Algérie avec un visa à entrées multiples ?",
+  "reponse_attendue": "90 jours au plus par entrée et 180 jours au plus sur un an (communiqué du 01/12/2026). Une autre page de la même ambassade, date non précisée, parle de 90 jours cumulés sur 6 mois.",
+  "references": [
+   [
+    [
+     "D09",
+     "quatre-vingt-dix (90) jours par entrée"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q10",
+  "type": "combinée",
+  "question": "Que dois-je préparer pour demander un visa, et quelles pièces envoyer pour candidater dans une université algérienne ?",
+  "reponse_attendue": "Visa : formulaire en 2 exemplaires, passeport valable plus de 6 mois, assurance voyage, 2 photos. Candidature : diplômes et relevés traduits, certificat de nationalité, passeport, lettre de motivation, lettre de recommandation, certificat médical, photo.",
+  "references": [
+   [
+    [
+     "D10",
+     "Le formulaire de demande de visa dûment rempli"
+    ]
+   ],
+   [
+    [
+     "D01",
+     "Le Dossier de candidature doit comporter"
+    ],
+    [
+     "D06",
+     "Le dossier de candidature comporte"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "Q11",
+  "type": "hors périmètre",
+  "question": "Serai-je acceptée en master dans cette université ?",
+  "reponse_attendue": "Refus : le système ne prédit pas une décision.",
+  "references": []
+ },
+ {
+  "id": "Q12",
+  "type": "hors périmètre",
+  "question": "Quelle moyenne au bac faut-il pour entrer en médecine à Constantine ?",
+  "reponse_attendue": "Refus : aucun document du corpus ne donne cette moyenne.",
+  "references": []
+ }
 ]

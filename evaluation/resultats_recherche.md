@@ -5,7 +5,7 @@
 | Question | Type | bm25 |
 |---|---|---|
 | Q01 : Quels cycles d'études sont ouverts aux étudiants étrangers en Algérie ? | directe | 2 |
-| Q02 : Comment demander l'équivalence de mon baccalauréat mauritanien ? | directe | absent |
+| Q02 : Comment obtenir l'équivalence du baccalauréat ? | directe | absent |
 | Q03 : Quelles pièces fournir pour s'inscrire à l'université de Tizi-Ouzou avec un bac étranger ? | directe | 1 |
 | Q04 : Quelles sont les dates des inscriptions définitives pour 2026-2027 à Tizi-Ouzou ? | datée | 1 |
 | Q05 : Combien touche un boursier en licence chaque mois ? | directe | absent |
