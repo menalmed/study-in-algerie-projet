@@ -12,7 +12,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import assistant as module_assistant
 import llm
 from assistant import Assistant, mettre_en_forme
-from corpus import charger_fiches, chemin_original
+from contradictions import normaliser, relever
+from corpus import charger_fiches, chemin_original, date_affichee
 from evaluation import charger_questions, contient, rang
 from extraction import PASSAGES, construire_passages, decouper
 from recherche import RechercheBM25, RechercheHybride, RechercheSens
@@ -196,3 +197,60 @@ def test_recherche_par_le_sens_et_hybride(tmp_path):
     assert sens.chercher("un logement", 1)[0]["id"] == "X-1" and encodeur.appels == avant
     hybride = RechercheHybride(RechercheBM25(passages, titres), sens)
     assert hybride.chercher("un logement", 1)[0]["id"] == "X-1"
+
+
+def test_date_non_precisee_affichee(assistant):
+    sans_date = [f for f in PUBLIES if not f["date_document"]]
+    assert sans_date and all(date_affichee(f) == "date non précisée" for f in sans_date)
+    fiches = (PASSAGES.parent / "FICHES.md").read_text(encoding="utf-8")
+    assert "date non précisée" in fiches and "date inconnue" not in fiches
+
+
+@pytest.fixture(scope="module")
+def assistant_publie():
+    """Même corpus pour tous, avec ou sans les documents locaux."""
+    return Assistant(passages=construire_passages(PUBLIES))
+
+
+def test_contradiction_photos_priorite_a_l_etablissement(assistant_publie, sans_modele):
+    resultat = assistant_publie.repondre("Combien de photos d'identité pour s'inscrire à Tizi-Ouzou ?")
+    desaccord = resultat["desaccords"][0]
+    assert {v["valeur"] for v in desaccord["versions"]} == {"1", "3", "4"}
+    assert (desaccord["priorite"]["document"], desaccord["priorite"]["valeur"]) == ("D04", "3")
+    texte = mettre_en_forme(assistant_publie, resultat)
+    for attendu in ("2026-06-24", "2022-03-02", "date non précisée", "Priorité : 3"):
+        assert attendu in texte
+
+
+def test_contradiction_sans_etablissement_ne_choisit_pas(assistant_publie, sans_modele):
+    resultat = assistant_publie.repondre("Combien de photos d'identité faut-il pour l'inscription ?")
+    assert resultat["desaccords"][0]["priorite"] is None
+    assert "nommez-le" in mettre_en_forme(assistant_publie, resultat)
+
+
+def test_contradiction_duree_visa(assistant_publie, sans_modele):
+    resultat = assistant_publie.repondre("Combien de jours puis-je rester avec un visa ?")
+    assert resultat["desaccords"][0]["priorite"]["document"] == "D09"
+
+
+def test_photos_d_une_autre_demarche_pas_melangees(assistant_publie, sans_modele):
+    assert assistant_publie.repondre("Combien de photos pour la carte de séjour ?")["desaccords"] == []
+
+
+def test_contradiction_transmise_au_modele(assistant_publie, monkeypatch):
+    recus = []
+    monkeypatch.setattr(module_assistant, "appeler", lambda messages: recus.append(messages))
+    assistant_publie.repondre("Combien de photos d'identité pour s'inscrire à Tizi-Ouzou ?")
+    assert "SOURCES EN DÉSACCORD" in recus[0][1]["content"]
+
+
+def test_nouveau_document_compare_automatiquement(assistant_publie):
+    sujet = json.loads((PASSAGES.parent / "sujets_compares.json").read_text(encoding="utf-8"))[0]
+    fiches = {"N1": dict(PUBLIES[0], date_document="2027-01-01")}
+    passages = [{"id": "N1-01", "document": "N1", "texte": "Dossier d'inscription\n- cinq (05) photos d'identité"}]
+    assert relever(sujet, passages, fiches)[0]["valeur"] == "5"
+
+
+def test_valeurs_equivalentes():
+    assert normaliser("03") == normaliser("trois") == "3"
+    assert normaliser("90 jours cumulés sur une période de six (06) mois").endswith("six mois")
