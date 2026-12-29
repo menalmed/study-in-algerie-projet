@@ -34,7 +34,7 @@ jobs:
         run: |
           python src/evaluation.py --reponses
           python src/assistant.py "Combien touche un boursier en licence chaque mois ?" | tail -3
-          cat evaluation/resultats_recherche.md >> "$GITHUB_STEP_SUMMARY"
+          cat evaluation/resultats_recherche.md evaluation/resultats_refus.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: resultats

@@ -15,8 +15,8 @@ from assistant import Assistant, mettre_en_forme
 from contradictions import normaliser, relever
 from corpus import charger_fiches, chemin_original, date_affichee
 from evaluation import charger_questions, contient, rang
-from extraction import PASSAGES, construire_passages, decouper
-from recherche import RechercheBM25, RechercheHybride, RechercheSens
+from extraction import PASSAGES, construire_passages, decouper, fiches_publiees
+from recherche import RechercheBM25, RechercheHybride, RechercheSens, creer_recherche
 
 PUBLIES = [f for f in charger_fiches() if f["diffusion"] == "depot"]
 
@@ -87,6 +87,7 @@ def test_reponse_sans_modele_cite_sa_source(assistant, sans_modele):
     "Serai-je acceptée en master dans cette université ?",
     "Vais-je obtenir mon visa ?",
     "Quelle est la recette du couscous aux légumes ?",
+    "Quelle moyenne au bac faut-il pour entrer en médecine à Constantine ?",
 ])
 def test_refus(assistant, sans_modele, question):
     resultat = assistant.repondre(question)
@@ -254,3 +255,16 @@ def test_nouveau_document_compare_automatiquement(assistant_publie):
 def test_valeurs_equivalentes():
     assert normaliser("03") == normaliser("trois") == "3"
     assert normaliser("90 jours cumulés sur une période de six (06) mois").endswith("six mois")
+
+
+def test_lexique_trouve_la_page_des_equivalences():
+    passages, titres = construire_passages(fiches_publiees()), {f["id"]: f["titre"] for f in charger_fiches()}
+    question = "Comment obtenir l'équivalence du baccalauréat ?"
+    sans, avec = (creer_recherche("bm25", passages, titres, reformulation=r).chercher(question) for r in (False, True))
+    assert "D07" not in [p["document"] for p in sans]
+    assert avec[0]["document"] == "D07"
+
+
+def test_doute_signale(assistant, sans_modele, monkeypatch):
+    monkeypatch.setattr(module_assistant, "pertinence", lambda *a: 0.45)
+    assert "pas sûr" in assistant.repondre("Quelles pièces pour la carte de séjour ?")["courte"]

@@ -4,6 +4,9 @@
     python src/evaluation.py --methodes bm25  une seule méthode
     python src/evaluation.py --reponses       ajoute les réponses de l'assistant
 
+Trois jeux de questions : les 12 annotées, 20 qui ont servi au réglage du lexique et du
+seuil de refus, et 20 de contrôle, jamais utilisées pour régler.
+
 Seuls les documents du dépôt sont utilisés : le résultat est le même pour tous.
 """
 import argparse
@@ -13,18 +16,18 @@ import time
 import requests
 
 import llm
-from assistant import Assistant, mettre_en_forme
+from assistant import DECISION, PERTINENCE_MIN, PERTINENCE_SURE, Assistant, mettre_en_forme
 from corpus import RACINE, charger_fiches
 from extraction import construire_passages, fiches_publiees
-from recherche import creer_recherche
+from recherche import creer_recherche, pertinence
 
 DOSSIER = RACINE / "evaluation"
 K = 5
 PAUSE = 20  # secondes entre deux appels : limite de 8 000 jetons par minute
 
 
-def charger_questions():
-    return json.loads((DOSSIER / "questions.json").read_text(encoding="utf-8"))
+def charger_questions(fichier="questions.json"):
+    return json.loads((DOSSIER / fichier).read_text(encoding="utf-8"))
 
 
 def contient(passage, reference):
@@ -50,11 +53,11 @@ def rang(resultats, references):
 def mesurer(methodes, passages, titres, questions):
     """Pour les questions qui ont une réponse : le rang obtenu et les passages trouvés.
 
-    Renvoie {méthode: {question: rang ou None}} et {méthode: {question: identifiants}}.
+    Chaque méthode est mesurée sans, puis avec le lexique. Renvoie {méthode: {question: rang ou None}} et {méthode: {question: identifiants}}.
     """
     rangs, trouves = {}, {}
-    for nom in methodes:
-        recherche = creer_recherche(nom, passages, titres)
+    for nom, methode, lexique in [(m + s, m, bool(s)) for s in ("", " + lexique") for m in methodes]:
+        recherche = creer_recherche(methode, passages, titres, reformulation=lexique)
         rangs[nom], trouves[nom] = {}, {}
         for q in questions:
             if q["references"]:
@@ -87,6 +90,38 @@ def tableau(resultats, questions):
     return "\n".join(lignes)
 
 
+def resume(resultats, titre):
+    """Une ligne par méthode : bon passage en premier, dans les 3 et dans les 5 premiers."""
+    lignes = [f"## {titre}", "", "| Méthode | 1er | 3 premiers | 5 premiers |", "|---|---|---|---|"]
+    for nom, rangs in resultats.items():
+        bons = [f"{sum(1 for r in rangs.values() if r and r <= s)}/{len(rangs)}" for s in (1, 3, K)]
+        lignes.append(f"| {nom} | " + " | ".join(bons) + " |")
+    return "\n".join(lignes)
+
+
+def zone(note):
+    return "refus" if note < PERTINENCE_MIN else "doute" if note < PERTINENCE_SURE else "extraits"
+
+
+def tableau_refus(jeux, recherche, passages, titres):
+    """Ce que fait l'assistant sans modèle, pour les questions avec et sans réponse."""
+    bilan = ["| Jeu | Questions | Refus | Doute signalé | Extraits |", "|---|---|---|---|---|"]
+    detail = ["| Question | Réponse dans le corpus | Note | Décision |", "|---|---|---|---|"]
+    for nom, questions in jeux.items():
+        for avec in (True, False):
+            zones = []
+            for q in questions:
+                if bool(q["references"]) != avec or DECISION.search(q["question"]):
+                    continue  # une prédiction de décision est refusée avant la recherche
+                trouves = recherche.chercher(q["question"], K)
+                note = pertinence(q["question"], trouves, passages, titres)
+                zones.append(zone(note))
+                detail.append(f"| {q['id']} : {q['question']} | {'oui' if avec else 'non'} | {note:.2f} | {zones[-1]} |")
+            bilan.append(f"| {nom} | {len(zones)} {'avec' if avec else 'sans'} réponse | "
+                         + " | ".join(str(zones.count(z)) for z in ("refus", "doute", "extraits")) + " |")
+    return "\n".join(bilan) + "\n\n## Détail\n\n" + "\n".join(detail)
+
+
 def main():
     options = argparse.ArgumentParser()
     options.add_argument("--methodes", nargs="+", default=["bm25", "sens", "hybride"])
@@ -99,7 +134,17 @@ def main():
     rangs, trouves = mesurer(choix.methodes, passages, titres, questions)
     texte = (tableau(rangs, questions) + "\n\n## Les 5 passages trouvés, dans l'ordre\n\n"
              + tableau_passages(trouves))
+    jeux = {"12 annotées": questions, "réglage": charger_questions("questions_reglage.json"),
+            "contrôle": charger_questions("questions_controle.json")}
+    for nom in ("réglage", "contrôle"):
+        rangs_jeu, _ = mesurer(choix.methodes, passages, titres, jeux[nom])
+        texte += "\n\n" + resume(rangs_jeu, f"Jeu de {nom} (10 questions avec réponse)")
     print(texte)
+    refus = tableau_refus(jeux, creer_recherche(choix.methodes[-1], passages, titres), passages, titres)
+    print("\n" + refus)
+    (DOSSIER / "resultats_refus.md").write_text(
+        f"# Refus sans modèle\n\nRecherche : {choix.methodes[-1]} + lexique. Refus sous {PERTINENCE_MIN}, "
+        f"doute signalé sous {PERTINENCE_SURE}.\n\n{refus}\n", encoding="utf-8")
     entete = (f"# Résultats de la recherche\n\n{len(passages)} passages, 10 questions avec réponse. "
               "Chaque case donne le rang auquel l'information complète est trouvée.\n\n")
     (DOSSIER / "resultats_recherche.md").write_text(entete + texte + "\n", encoding="utf-8")
