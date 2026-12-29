@@ -1,0 +1,20 @@
+{
+ "bac": ["baccalauréat"],
+ "baccalauréat": ["diplôme étranger"],
+ "équivalence": ["demande de reconnaissance"],
+ "chambre": ["hébergement"],
+ "cité": ["résidence", "hébergement"],
+ "papier": ["pièces", "dossier"],
+ "touche": ["montant", "bourse"],
+ "boursier": ["bourse"],
+ "mois": ["mensuel"],
+ "licence": ["graduation"],
+ "cours": ["enseignement"],
+ "maîtrise": ["maîtrisent", "maîtrisant"],
+ "rester": ["séjour"],
+ "candidater": ["candidature"],
+ "médecine": ["sciences médicales"],
+ "préparer": ["dossier"],
+ "demander": ["demande"],
+ "envoyer": ["dossier"]
+}

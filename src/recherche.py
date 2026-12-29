@@ -4,25 +4,30 @@ Trois méthodes, avec la même fonction chercher(question, k) :
 - RechercheBM25 : par mots ;
 - RechercheSens : par le sens, avec des embeddings multilingues ;
 - RechercheHybride : combinaison des deux classements.
+
+Avant la recherche, la question est reformulée avec corpus/lexique.json, qui relie les
+mots des étudiants à ceux des documents officiels (« chambre » -> « hébergement »).
 """
 import hashlib
+import json
+import math
 import re
 import unicodedata
 
 import numpy as np
 from rank_bm25 import BM25Okapi
 
-from corpus import RACINE
+from corpus import CORPUS, RACINE
 
 MODELE_SENS = "intfloat/multilingual-e5-small"
 VECTEURS = RACINE / "cache" / "vecteurs.npz"
 
 MOTS_VIDES = set("""
-a ai ait alors au aucun aussi autre aux avec avoir c ce ceci cela ces cet cette chaque comment d
+a ai ait alors au aucun aussi autre aux avec avoir c ce ceci cela ces cet cette chaque combien comment d
 dans de des dois doit donc du elle elles en entre es est et etre eu faire fait faut il ils j je l
 la le les leur lors lui m ma mais me mes moi mon n ne nos notre nous on ont ou par pas peut peux
 plus pour puis qu quand que quel quelle quelles quels qui quoi s sa sans se ses si son sont sous
-sur t te toi ton tu un une vers vos votre vous y
+sur t te toi ton tu un une va vais vers veux vont vos votre voudrais vous y
 """.split())
 
 
@@ -38,6 +43,16 @@ def mots(texte):
             mot = mot[:-1]
         resultat.append(mot)
     return resultat
+
+
+LEXIQUE = {mots(mot)[0]: officiels for mot, officiels in
+           json.loads((CORPUS / "lexique.json").read_text(encoding="utf-8")).items()}
+
+
+def reformuler(question):
+    """Ajoute à la question les mots employés par les documents officiels."""
+    ajouts = [officiel for mot in dict.fromkeys(mots(question)) for officiel in LEXIQUE.get(mot, [])]
+    return " ".join([question, *ajouts])
 
 
 class RechercheBM25:
@@ -112,16 +127,59 @@ class RechercheHybride:
         return [dict(passages[i], score=points[i]) for i in ordre]
 
 
-def couverture(question, resultats, titres):
-    """Part des mots de la question présents dans les passages retrouvés (0 à 1)."""
-    demandes = set(mots(question))
-    presents = set()
-    for p in resultats:
-        presents.update(mots(titres[p["document"]] + " " + p["texte"]))
-    return len(demandes & presents) / len(demandes) if demandes else 0.0
+def meme_famille(a, b):
+    """« refusee » et « refus », « inscrire » et « inscription » : même début de mot."""
+    court = min(len(a), len(b))
+    return a == b or (court >= 5 and a[:min(court, 6)] == b[:min(court, 6)])
 
 
-def creer_recherche(methode, passages, titres):
+class Reformulation:
+    """Reformule la question, puis laisse chercher la méthode choisie."""
+
+    def __init__(self, recherche):
+        self.recherche = recherche
+
+    def chercher(self, question, k=5):
+        return self.recherche.chercher(reformuler(question), k)
+
+
+def pertinence(question, resultats, passages, titres):
+    """Part des mots importants de la question réunis dans un seul passage (0 à 1).
+
+    - Un mot rare dans le corpus compte plus qu'un mot fréquent (même idée que BM25) ;
+      un mot absent du corpus compte le plus.
+    - Un mot est aussi reconnu par un mot de la même famille ou par son équivalent officiel.
+    - Une question double (« ..., et quelles pièces... ») est notée partie par partie, et
+      la partie la moins bien couverte donne la note.
+    """
+    def mots_passage(p):
+        return set(mots(titres[p["document"]] + " " + p["texte"]))
+
+    def present(mot, m):
+        return any(meme_famille(mot, autre) for autre in m)
+
+    tous = [mots_passage(p) for p in passages]
+    trouves = [mots_passage(p) for p in resultats]
+
+    def poids(mot):
+        return math.log(1 + len(tous) / (1 + sum(present(mot, m) for m in tous)))
+
+    def reconnu(mot, presents):
+        return present(mot, presents) or any(all(present(m, presents) for m in mots(o)) for o in LEXIQUE.get(mot, []))
+
+    notes = []
+    for partie in re.split(r",? et (?=qu|comment|combien|o[uù]\b)", question, flags=re.IGNORECASE):
+        demandes = set(mots(partie))
+        if demandes:
+            total = sum(map(poids, demandes))
+            notes.append(max((sum(poids(m) for m in demandes if reconnu(m, presents)) / total
+                              for presents in trouves), default=0.0))
+    return min(notes, default=0.0)
+
+
+def creer_recherche(methode, passages, titres, reformulation=True):
+    if reformulation:
+        return Reformulation(creer_recherche(methode, passages, titres, reformulation=False))
     if methode == "bm25":
         return RechercheBM25(passages, titres)
     if methode == "sens":
