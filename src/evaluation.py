@@ -151,7 +151,7 @@ def main():
 
     if choix.reponses:
         assistant = Assistant(passages=passages, methode=choix.methodes[-1])
-        blocs = [f"# Réponses de l'assistant\n\nRecherche : {choix.methodes[-1]}.\n"]
+        blocs = [f"# Réponses de l'assistant\n\nRecherche : {choix.methodes[-1]} + lexique. Modèle : {llm.MODELE}.\n"]
         for q in questions:
             avant = llm.compteur["appels"]
             try:
@@ -160,9 +160,9 @@ def main():
                 print(q["id"], "ERREUR du modèle, à relancer :", erreur)
                 blocs.append(f"## {q['id']} : erreur du modèle, à relancer\n")
                 continue
-            if llm.compteur["appels"] > avant:
+            if llm.compteur["appels"] > avant and not llm.SUR_LA_MACHINE:
                 time.sleep(PAUSE)
-            print(q["id"], resultat["mode"])
+            print(q["id"], resultat["mode"], flush=True)
             blocs.append(f"## {q['id']} ({q['type']}) : {q['question']}\n\n"
                          f"**Attendu** : {q['reponse_attendue']}\n\n"
                          f"**Obtenu** (mode {resultat['mode']}) :\n\n```text\n"

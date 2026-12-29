@@ -4,6 +4,11 @@ name: Mesures
 
 on:
   workflow_dispatch:
+    inputs:
+      modele:
+        description: "Lancer aussi les 12 questions avec gpt-oss-20b (environ 1 heure)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -41,3 +46,49 @@ jobs:
           path: |
             evaluation/
             cache/
+
+  # Le modèle ouvert gpt-oss-20b tourne sur la machine de GitHub, avec Ollama : ni compte ni clé.
+  modele:
+    if: ${{ inputs.modele }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      LLM_URL: http://localhost:11434/v1/chat/completions
+      LLM_MODELE: gpt-oss:20b
+      OLLAMA_CONTEXT_LENGTH: "8192"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android  # place disque pour le modèle (13 Go)
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt -r requirements-sens.txt
+          curl -fsSL https://ollama.com/install.sh | sh
+          sudo systemctl stop ollama || true
+          nohup ollama serve > ollama.log 2>&1 &
+          sleep 5
+          ollama pull gpt-oss:20b 2>&1 | tail -1
+          df -h / | tail -1; free -h
+      - name: Essai sur une question
+        run: |
+          time python src/assistant.py "Quels papiers faut-il pour obtenir la carte de séjour ?"
+      - name: Assistant sur les 12 questions
+        run: python src/evaluation.py --reponses > /dev/null && grep "^## " evaluation/reponses.md
+      - name: IA seule sur les 12 questions
+        run: python src/comparaison.py
+      - name: Afficher les réponses du modèle
+        if: always()
+        run: |
+          tail -5 ollama.log | cut -c1-300
+          echo CACHE_DEBUT; cat cache/llm_cache.json; echo; echo CACHE_FIN
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-modele
+          path: |
+            evaluation/
+            cache/llm_cache.json

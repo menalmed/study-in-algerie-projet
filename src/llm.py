@@ -1,6 +1,10 @@
-"""Appel au modèle commun du module (Groq), avec cache sur disque.
+"""Appel au modèle de langage, avec cache sur disque.
 
-La clé est lue dans la variable d'environnement GROQ_API_KEY, jamais dans le code.
+Par défaut : le modèle commun du module, chez Groq. La clé est lue dans la variable
+d'environnement GROQ_API_KEY, jamais dans le code.
+
+Pour un autre service qui parle le même format (autre fournisseur, ou Ollama sur la
+machine), on change les variables LLM_URL et LLM_MODELE, sans toucher au code.
 """
 import hashlib
 import json
@@ -11,8 +15,11 @@ import requests
 
 from corpus import RACINE
 
-MODELE = "openai/gpt-oss-120b"
-URL = "https://api.groq.com/openai/v1/chat/completions"
+URL_GROQ = "https://api.groq.com/openai/v1/chat/completions"
+URL = os.environ.get("LLM_URL", URL_GROQ)
+MODELE = os.environ.get("LLM_MODELE", "openai/gpt-oss-120b")
+SUR_LA_MACHINE = URL.startswith("http://localhost")  # pas de clé, mais plus lent
+ATTENTE_MAX = 1200 if SUR_LA_MACHINE else 60  # secondes
 CACHE = RACINE / "cache" / "llm_cache.json"
 ESSAIS = 3
 compteur = {"appels": 0}  # appels réellement envoyés, à noter dans le rapport
@@ -24,7 +31,7 @@ def appeler(messages, cache=CACHE):
         "model": MODELE,
         "messages": messages,
         "temperature": 0,
-        "max_completion_tokens": 2000,
+        "max_tokens": 2000,
         "reasoning_effort": "low",
         "response_format": {"type": "json_object"},
     }
@@ -34,11 +41,12 @@ def appeler(messages, cache=CACHE):
         return memoire[empreinte]
 
     cle = os.environ.get("GROQ_API_KEY")
-    if not cle:
+    if not cle and not SUR_LA_MACHINE:
         return None
     for essai in range(1, ESSAIS + 1):
         compteur["appels"] += 1
-        reponse = requests.post(URL, headers={"Authorization": f"Bearer {cle}"}, json=demande, timeout=60)
+        reponse = requests.post(URL, headers={"Authorization": f"Bearer {cle}"} if cle else {},
+                                json=demande, timeout=ATTENTE_MAX)
         if reponse.status_code != 429 or essai == ESSAIS:
             break
         time.sleep(float(reponse.headers.get("retry-after", 5)))
