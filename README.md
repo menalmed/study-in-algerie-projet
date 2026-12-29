@@ -86,13 +86,16 @@ question
    |
    |-- demande de prédire une décision ? ----------> refus
    v
+question reformulée avec le lexique (« chambre » -> « hébergement »)
+   v
 recherche : les 5 passages les plus proches
    |
    |-- avec clé : le modèle commun rédige
    |      |-- information absente, ou aucune citation d'un passage fourni ? --> refus
    |
    |-- sans clé : extraits
-   |      |-- moins de la moitié des mots de la question retrouvés ? ---------> refus
+   |      |-- note de pertinence sous 0,35 ? -------------------------------> refus
+   |      |-- entre 0,35 et 0,55 ? ----------------> extraits avec un avertissement
    v
 (a) réponse courte  (b) explication  (c) documents et dates  (d) confiance et limites
 ```
@@ -104,7 +107,8 @@ recherche : les 5 passages les plus proches
 | `src/collecte.py` | Télécharge et archive les documents |
 | `src/extraction.py` | Transforme PDF et pages web en passages courts |
 | `corpus/passages.json` | Les passages, avec leur source, leur page et leur date |
-| `src/recherche.py` | Recherche par mots (BM25), par le sens (E5) et hybride |
+| `corpus/lexique.json` | Les mots des étudiants et leur équivalent officiel |
+| `src/recherche.py` | Recherche par mots (BM25), par le sens (E5) et hybride, note de pertinence |
 | `src/llm.py` | Appel au modèle commun, avec cache |
 | `src/assistant.py` | Répond, cite ou refuse |
 | `src/contradictions.py` | Affiche les valeurs différentes d'une source à l'autre et la priorité |
@@ -112,7 +116,11 @@ recherche : les 5 passages les plus proches
 | `app.py` | L'interface web |
 | `src/evaluation.py` | Mesure la recherche et rejoue les 12 questions |
 | `evaluation/questions.json` | Les 12 questions, la réponse attendue et le passage de référence |
-| `evaluation/resultats_recherche.md` | Le tableau des résultats |
+| `evaluation/questions_reglage.json` | 20 questions qui ont servi à régler le seuil de refus |
+| `evaluation/questions_controle.json` | 20 questions de contrôle, hors réglage |
+| `evaluation/resultats_recherche.md` | Le tableau des résultats de recherche |
+| `evaluation/resultats_refus.md` | Le tableau des refus |
+| `src/comparaison.py` | Pose les 12 questions au modèle seul, sans les documents |
 | `.github/workflows/mesures.yml` | Lance les tests et les mesures sur GitHub |
 | `notebooks/partie2_colab.ipynb` | Lance les mesures dans Google Colab |
 | `tests/` | Vérifications automatiques |
