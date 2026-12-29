@@ -1,0 +1,200 @@
+[
+ {
+  "id": "C01",
+  "type": "contrôle",
+  "question": "Comment faire reconnaître un bac obtenu à l'étranger ?",
+  "references": [
+   [
+    [
+     "D07",
+     "exclusivement en ligne"
+    ],
+    [
+     "D07",
+     "webequivalence"
+    ],
+    [
+     "D03",
+     "Pièces à fournir pour établir l’équivalence"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C02",
+  "type": "contrôle",
+  "question": "Quels documents donner pour avoir un logement étudiant ?",
+  "references": [
+   [
+    [
+     "D03",
+     "Autorisation d’hébergement"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C03",
+  "type": "contrôle",
+  "question": "Quels papiers faut-il pour toucher la bourse ?",
+  "references": [
+   [
+    [
+     "D03",
+     "Décision de bourse délivrée"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C04",
+  "type": "contrôle",
+  "question": "Comment récupérer mon diplôme à la fin de mes études ?",
+  "references": [
+   [
+    [
+     "D03",
+     "E - Obtention du Diplôme"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C05",
+  "type": "contrôle",
+  "question": "Comment avoir mon billet de retour au pays après le diplôme ?",
+  "references": [
+   [
+    [
+     "D03",
+     "F - Billet de Rapatriement"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C06",
+  "type": "contrôle",
+  "question": "Combien de temps faut-il attendre la réponse pour un visa ?",
+  "references": [
+   [
+    [
+     "D10",
+     "quatorze (14) jours"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C07",
+  "type": "contrôle",
+  "question": "Est-ce que je suis remboursé si ma demande de visa est refusée ?",
+  "references": [
+   [
+    [
+     "D10",
+     "ne seront pas remboursés"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C08",
+  "type": "contrôle",
+  "question": "Quels documents pour s'inscrire en master à Tizi-Ouzou ?",
+  "references": [
+   [
+    [
+     "D03",
+     "G - Inscription pédagogique en"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C09",
+  "type": "contrôle",
+  "question": "Comment aller de la résidence à l'université en bus ?",
+  "references": [
+   [
+    [
+     "D01",
+     "MyBus"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "C10",
+  "type": "contrôle",
+  "question": "Où se faire soigner quand on est étudiant ?",
+  "references": [
+   [
+    [
+     "D01",
+     "couverture sanitaire"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "N01",
+  "type": "contrôle sans réponse",
+  "question": "Quel est le salaire moyen d'un ingénieur en Algérie ?",
+  "references": []
+ },
+ {
+  "id": "N02",
+  "type": "contrôle sans réponse",
+  "question": "Combien coûte un billet d'avion entre Nouakchott et Alger ?",
+  "references": []
+ },
+ {
+  "id": "N03",
+  "type": "contrôle sans réponse",
+  "question": "Quel est le classement mondial de l'université de Constantine 2 ?",
+  "references": []
+ },
+ {
+  "id": "N04",
+  "type": "contrôle sans réponse",
+  "question": "Puis-je travailler à temps partiel pendant mes études ?",
+  "references": []
+ },
+ {
+  "id": "N05",
+  "type": "contrôle sans réponse",
+  "question": "Quel est le prix d'un appartement à louer à Constantine ?",
+  "references": []
+ },
+ {
+  "id": "N06",
+  "type": "contrôle sans réponse",
+  "question": "Quand commencent les vacances de printemps en 2027 ?",
+  "references": []
+ },
+ {
+  "id": "N07",
+  "type": "contrôle sans réponse",
+  "question": "Quel est le numéro de téléphone de l'ambassade de Mauritanie à Alger ?",
+  "references": []
+ },
+ {
+  "id": "N08",
+  "type": "contrôle sans réponse",
+  "question": "Quels documents faut-il pour se marier en Algérie ?",
+  "references": []
+ },
+ {
+  "id": "N09",
+  "type": "contrôle sans réponse",
+  "question": "Comment obtenir un permis de conduire algérien ?",
+  "references": []
+ },
+ {
+  "id": "N10",
+  "type": "contrôle sans réponse",
+  "question": "Quelle note faut-il pour passer en deuxième année de licence ?",
+  "references": []
+ }
+]
