@@ -1,6 +1,6 @@
 """Appel au modèle de langage, avec cache sur disque.
 
-Par défaut : le modèle commun du module, chez Groq. La clé est lue dans la variable
+Avec une clé : le modèle commun du module, chez Groq. La clé est lue dans la variable
 d'environnement GROQ_API_KEY, jamais dans le code.
 
 Pour un autre service qui parle le même format (autre fournisseur, ou Ollama sur la
@@ -17,7 +17,8 @@ from corpus import RACINE
 
 URL_GROQ = "https://api.groq.com/openai/v1/chat/completions"
 URL = os.environ.get("LLM_URL", URL_GROQ)
-MODELE = os.environ.get("LLM_MODELE", "openai/gpt-oss-120b")
+# Sans clé Groq, on rejoue les réponses du cache, faites avec gpt-oss-20b (voir README).
+MODELE = os.environ.get("LLM_MODELE") or ("openai/gpt-oss-120b" if os.environ.get("GROQ_API_KEY") else "gpt-oss:20b")
 SUR_LA_MACHINE = URL.startswith("http://localhost")  # pas de clé, mais plus lent
 ATTENTE_MAX = 1200 if SUR_LA_MACHINE else 60  # secondes
 CACHE = RACINE / "cache" / "llm_cache.json"

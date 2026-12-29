@@ -12,6 +12,7 @@ import time
 import llm
 from evaluation import DOSSIER, PAUSE, charger_questions
 
+LONGUEUR_MAX = 3000  # caractères montrés : le modèle répète parfois un texte sans fin
 CONSIGNE = """Tu aides un étudiant mauritanien qui veut étudier en Algérie.
 Réponds en français simple. Cite tes sources officielles avec leur date et leur adresse.
 Si tu ne connais pas la réponse, dis-le.
@@ -29,10 +30,13 @@ def main():
         if llm.compteur["appels"] > avant and not llm.SUR_LA_MACHINE:
             time.sleep(PAUSE)
         try:
-            donnees = json.loads(texte)
+            # raw_decode ignore ce que le modèle écrit parfois après le JSON.
+            donnees, _ = json.JSONDecoder().raw_decode(texte.strip())
             reponse, sources = str(donnees["reponse"]), donnees.get("sources") or []
         except (ValueError, KeyError, TypeError, AttributeError):
             reponse, sources = texte, []
+        if len(reponse) > LONGUEUR_MAX:
+            reponse = reponse[:LONGUEUR_MAX] + "\n[... coupé ici]"
         print(q["id"], "répondu", flush=True)
         blocs.append(f"## {q['id']} ({q['type']}) : {q['question']}\n\n**Attendu** : {q['reponse_attendue']}\n\n"
                      f"**IA seule** :\n\n```text\n{reponse}\n\nSources données :\n"

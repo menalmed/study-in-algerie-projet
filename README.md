@@ -16,8 +16,8 @@ officiel utilisé et sa date, ou dit qu'il ne trouve pas l'information.
 | Étape | Contenu | État |
 |---|---|---|
 | Compte rendu 1 | Documents archivés avec leurs fiches, prototype minimal | fait |
-| Compte rendu 2 | 12 questions annotées, comparaison BM25 / embeddings, format imposé de la réponse | fait, sauf l'essai du modèle commun (pas encore de clé) |
-| Compte rendu 3 | Interface web, comparaison avec une IA seule, rapport, présentation | interface faite, le reste à faire |
+| Compte rendu 2 | 12 questions annotées, comparaison BM25 / embeddings, format imposé de la réponse | fait |
+| Compte rendu 3 | Interface web, comparaison avec une IA seule, rapport, présentation | interface et comparaison faites, rapport et présentation à faire |
 
 ## Installation
 
@@ -49,7 +49,7 @@ Ou ouvrir l'interface web (question, réponse, documents cités, passages retrou
 streamlit run app.py
 ```
 
-- **Sans clé**, l'assistant affiche les trois extraits officiels les plus proches, avec leurs sources.
+- **Sans clé**, pour une question qui n'est pas dans le cache, l'assistant affiche les trois extraits officiels les plus proches, avec leurs sources.
 - **Avec une clé Groq**, le modèle commun `openai/gpt-oss-120b` rédige la réponse à partir des
   passages retrouvés. La clé se met dans la variable d'environnement `GROQ_API_KEY`, jamais dans le code :
 
@@ -59,6 +59,16 @@ export GROQ_API_KEY="..."      # Windows PowerShell : $env:GROQ_API_KEY="..."
 
 La recherche hybride est utilisée par défaut si `pip install -r requirements-sens.txt` a été fait,
 sinon la recherche par mots. Pour choisir : `--methode bm25`, `sens` ou `hybride`.
+
+### Modèle utilisé pour les résultats
+
+Le modèle commun `openai/gpt-oss-120b` n'a pas pu être utilisé : la création de la clé Groq échoue. Avec l'accord
+de l'enseignant pour un modèle équivalent, les résultats ont été obtenus avec **`gpt-oss-20b`**, de la même famille,
+lancé avec Ollama sur les serveurs de GitHub, sans compte ni clé : onglet **Actions**, **Mesures**,
+**Run workflow**, puis cocher la case du modèle.
+
+Sans clé, l'assistant rejoue ces réponses depuis le cache. Pour un autre service au même format :
+`LLM_URL` (adresse) et `LLM_MODELE` (nom du modèle).
 
 Les réponses du modèle sont gardées dans `cache/llm_cache.json` : la même question ne consomme pas
 un deuxième appel.
@@ -120,6 +130,7 @@ recherche : les 5 passages les plus proches
 | `evaluation/questions_controle.json` | 20 questions de contrôle, hors réglage |
 | `evaluation/resultats_recherche.md` | Le tableau des résultats de recherche |
 | `evaluation/resultats_refus.md` | Le tableau des refus |
+| `evaluation/comparaison.md` | Notre assistant et une IA seule sur les 12 questions |
 | `src/comparaison.py` | Pose les 12 questions au modèle seul, sans les documents |
 | `.github/workflows/mesures.yml` | Lance les tests et les mesures sur GitHub |
 | `notebooks/partie2_colab.ipynb` | Lance les mesures dans Google Colab |

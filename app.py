@@ -12,6 +12,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
 
+import llm  # noqa: E402
 from assistant import AVERTISSEMENT, Assistant, methode_disponible  # noqa: E402
 from corpus import date_affichee  # noqa: E402
 
@@ -19,6 +20,7 @@ EXEMPLES = [
     "Quels papiers faut-il pour obtenir la carte de séjour ?",
     "Combien de photos d'identité pour s'inscrire à Tizi-Ouzou ?",
     "Quelles sont les dates des inscriptions définitives pour 2026-2027 à Tizi-Ouzou ?",
+    "Quelle moyenne au bac faut-il pour entrer en médecine à Constantine ?",
     "Est-ce que je serai admis à l'université ?",
 ]
 NOMS_METHODES = {"bm25": "par mots (BM25)", "sens": "par le sens (E5)", "hybride": "hybride (mots et sens)"}
@@ -112,8 +114,9 @@ assistant, methode = charger()
 with st.sidebar:
     st.header("Fonctionnement")
     st.markdown(f"Recherche : {NOMS_METHODES[methode]}")
-    st.markdown("Rédaction : modèle commun" if os.environ.get("GROQ_API_KEY")
-                else "Rédaction : désactivée (pas de clé). Les extraits officiels sont affichés.")
+    st.markdown(f"Rédaction : {llm.MODELE}" if os.environ.get("GROQ_API_KEY") or llm.SUR_LA_MACHINE
+                else f"Rédaction : réponses déjà calculées avec {llm.MODELE}. "
+                     "Pour une nouvelle question, les extraits officiels sont affichés.")
     st.header(f"Documents ({len({p['document'] for p in assistant.passages})})")
     for identifiant in sorted({p["document"] for p in assistant.passages}):
         fiche = assistant.fiches[identifiant]
