@@ -18,13 +18,18 @@ from contradictions import comparer, decrire
 from corpus import charger_fiches, date_affichee
 from extraction import construire_passages
 from llm import appeler
-from recherche import couverture, creer_recherche
+from recherche import creer_recherche, pertinence
 
 METHODE = "hybride"  # choisie d'après les mesures : evaluation/resultats_recherche.md
 K = 5  # passages retrouvés
 EXTRAITS = 3  # extraits montrés quand le modèle n'est pas disponible
-COUVERTURE_MIN = 0.5  # sans modèle : au moins la moitié des mots de la question retrouvés
+# Sans modèle, la note de pertinence (0 à 1) décide : voir evaluation/resultats_refus.md
+PERTINENCE_MIN = 0.35  # en dessous : refus
+PERTINENCE_SURE = 0.55  # entre les deux : extraits montrés avec un avertissement
 REFUS = "Je ne trouve pas cette information dans les documents officiels du corpus."
+EXTRAITS_PROCHES = "Voici les extraits officiels les plus proches (réponse non rédigée, à lire vous-même)."
+EXTRAITS_DOUTEUX = ("Je ne suis pas sûr que les documents répondent à cette question. "
+                    "Voici seulement les extraits les plus proches.")
 REFUS_DECISION = ("Je ne peux pas prédire une décision d'admission, de visa ou de bourse : "
                   "seul l'établissement ou l'administration concernée décide.")
 AVERTISSEMENT = ("Information indicative, à confirmer auprès de l'établissement ou de l'ambassade. "
@@ -82,15 +87,16 @@ class Assistant:
         texte = appeler(self._messages(question, trouves, connus))
         if texte is not None:
             return self._lire_reponse(texte, trouves, question)
-        # Sans modèle, on compare les mots pour savoir s'il faut refuser.
-        if couverture(question, trouves, self.titres) < COUVERTURE_MIN:
+        # Sans modèle, on note la pertinence des passages pour savoir s'il faut refuser.
+        note = pertinence(question, trouves, self.passages, self.titres)
+        if note < PERTINENCE_MIN:
             return self._refus(REFUS, trouves)
         extraits = trouves[:EXTRAITS]
         desaccords = comparer(question, extraits[:1], self.passages, self.fiches)
         return {
             "mode": "extrait",
             "desaccords": desaccords,
-            "courte": self._resume(desaccords) or "Voici les extraits officiels les plus proches (réponse non rédigée, à lire vous-même).",
+            "courte": self._resume(desaccords) or (EXTRAITS_PROCHES if note >= PERTINENCE_SURE else EXTRAITS_DOUTEUX),
             "explication": "\n\n".join(f"[{p['id']}]\n{p['texte']}" for p in extraits),
             "cites": extraits,
             "confiance": "faible",
