@@ -34,9 +34,11 @@ L'assistant a répondu à 10 questions et en a refusé 2. L'IA seule a donné de
 - **IA seule** : une moyenne d'entrée en médecine, un montant de bourse, une « préfecture » et des sources.
   Deux des adresses données sont sur le site du ministère : les deux renvoient une erreur 404 (essai du
   29/12/2026). Les autres adresses n'ont pas été testées.
-- **Assistant** : une seule invention repérée. En Q07, il développe ONOU en « Office National des Universités et des
+- **Assistant** : deux inventions repérées. En Q07, il développe ONOU en « Office National des Universités et des
   Études », alors que le sigle désigne l'Office national des œuvres universitaires. Le contrôle automatique
-  ne vérifie que les nombres, il ne l'a donc pas vue.
+  ne vérifie que les nombres, il ne l'a donc pas vue. En Q10, il demande « deux photos » pour la candidature, alors
+  que les documents en demandent 1 ou 4. Le nombre 2 existe dans un autre passage (le visa) : le contrôle ne l'a
+  pas signalé.
 
 ## Limites
 
