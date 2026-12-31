@@ -21,6 +21,7 @@ from corpus import CORPUS, RACINE
 
 MODELE_SENS = "intfloat/multilingual-e5-small"
 VECTEURS = RACINE / "cache" / "vecteurs.npz"
+CLASSEMENTS = RACINE / "cache" / "classements.json"
 
 MOTS_VIDES = set("""
 a ai ait alors au aucun aussi autre aux avec avoir c ce ceci cela ces cet cette chaque combien comment d
@@ -125,6 +126,26 @@ class RechercheHybride:
                 passages[p["id"]] = p
         ordre = sorted(points, key=lambda i: -points[i])[:k]
         return [dict(passages[i], score=points[i]) for i in ordre]
+
+
+class ClassementsEnregistres:
+    """Rejoue le classement hybride mesuré sur GitHub pour les questions de l'évaluation.
+
+    Sert quand le modèle d'embeddings n'est pas installé : l'assistant retrouve alors les
+    mêmes passages, donc la même réponse en cache. Les autres questions vont à la recherche
+    de secours.
+    """
+
+    def __init__(self, passages, secours, fichier=CLASSEMENTS):
+        self.passages = {p["id"]: p for p in passages}
+        self.secours = secours
+        self.classements = json.loads(fichier.read_text(encoding="utf-8")) if fichier.exists() else {}
+
+    def chercher(self, question, k=5):
+        ids = self.classements.get(question, [])[:k]
+        if len(ids) < k or not all(i in self.passages for i in ids):
+            return self.secours.chercher(question, k)
+        return [dict(self.passages[i], score=1 / rang) for rang, i in enumerate(ids, 1)]
 
 
 def meme_famille(a, b):

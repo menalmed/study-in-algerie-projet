@@ -18,7 +18,7 @@ from contradictions import comparer, decrire
 from corpus import charger_fiches, date_affichee
 from extraction import construire_passages
 from llm import appeler
-from recherche import creer_recherche, pertinence
+from recherche import ClassementsEnregistres, creer_recherche, pertinence
 
 METHODE = "hybride"  # choisie d'après les mesures : evaluation/resultats_recherche.md
 K = 5  # passages retrouvés
@@ -71,11 +71,14 @@ def methode_disponible():
 
 
 class Assistant:
-    def __init__(self, passages=None, methode="bm25"):
+    def __init__(self, passages=None, methode="bm25", rejouer=False):
+        """rejouer : reprendre les classements hybrides enregistrés pour les 12 questions."""
         self.fiches = {f["id"]: f for f in charger_fiches()}
         self.titres = {i: f["titre"] for i, f in self.fiches.items()}
         self.passages = passages or construire_passages()
         self.recherche = creer_recherche(methode, self.passages, self.titres)
+        if rejouer:
+            self.recherche = ClassementsEnregistres(self.passages, self.recherche)
 
     def repondre(self, question):
         if DECISION.search(question):
@@ -201,7 +204,8 @@ def main():
     options.add_argument("question")
     options.add_argument("--methode", choices=["bm25", "sens", "hybride"])
     choix = options.parse_args()
-    assistant = Assistant(methode=choix.methode or methode_disponible())
+    methode = choix.methode or methode_disponible()
+    assistant = Assistant(methode=methode, rejouer=not choix.methode and methode == "bm25")
     try:
         resultat = assistant.repondre(choix.question)
     except requests.RequestException as erreur:

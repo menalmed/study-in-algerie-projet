@@ -18,7 +18,7 @@ L'assistant a répondu à 10 questions et en a refusé 2. L'IA seule a donné de
 |---|---|---|
 | Q01 Cycles d'études | exact | partiel : les trois cycles sont justes, des formations sont ajoutées |
 | Q02 Équivalence du bac | exact : en ligne, source D07 | faux : dépôt à l'université, consulat « au Maroc » |
-| Q03 Inscription à Tizi-Ouzou | partiel : oublie la fiche de renseignements, le dossier médical et la traduction | partiel : oublie l'autorisation du ministère, ajoute des pièces |
+| Q03 Inscription à Tizi-Ouzou | partiel : oublie la copie du passeport, la fiche de renseignements, le dossier médical et la traduction | partiel : oublie l'autorisation du ministère, ajoute des pièces |
 | Q04 Dates 2026-2027 | exact : 5 au 10 août 2026 | dit qu'elle ne sait pas |
 | Q05 Bourse en licence | partiel : 1 350 DA, mais affirme que « graduation » veut dire licence | faux : 1 500 DA, puis répète une adresse sans fin |
 | Q06 Carte de séjour | exact : les 7 pièces | faux : « préfecture », attestation d'emploi, ressources |

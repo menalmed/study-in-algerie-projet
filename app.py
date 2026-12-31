@@ -31,10 +31,10 @@ def charger():
     """L'assistant est construit une seule fois, puis gardé en mémoire."""
     methode = methode_disponible()
     try:
-        return Assistant(methode=methode), methode
+        return Assistant(methode=methode, rejouer=methode == "bm25"), methode
     except Exception as erreur:  # modèle d'embeddings impossible à télécharger
         print(f"Recherche {methode} indisponible ({erreur}) : recherche par mots.", file=sys.stderr)
-        return Assistant(methode="bm25"), "bm25"
+        return Assistant(methode="bm25", rejouer=True), "bm25"
 
 
 def brut(texte):
@@ -115,8 +115,8 @@ with st.sidebar:
     st.header("Fonctionnement")
     st.markdown(f"Recherche : {NOMS_METHODES[methode]}")
     st.markdown(f"Rédaction : {llm.MODELE}" if os.environ.get("GROQ_API_KEY") or llm.SUR_LA_MACHINE
-                else f"Rédaction : réponses déjà calculées avec {llm.MODELE}. "
-                     "Pour une nouvelle question, les extraits officiels sont affichés.")
+                else f"Rédaction : réponses déjà calculées avec {llm.MODELE} pour les questions de l'évaluation. "
+                     "Pour une autre question, les extraits officiels sont affichés.")
     st.header(f"Documents ({len({p['document'] for p in assistant.passages})})")
     for identifiant in sorted({p["document"] for p in assistant.passages}):
         fiche = assistant.fiches[identifiant]

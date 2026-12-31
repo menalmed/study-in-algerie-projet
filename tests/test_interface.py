@@ -36,6 +36,11 @@ def test_format_impose_et_passages(page):
     assert any("Ouvrir le document officiel" in m.value for m in page.markdown)
 
 
+def test_reponse_enregistree_sans_installation(page):
+    demander(page, "Quels papiers faut-il pour obtenir la carte de séjour ?")
+    assert "certificat de scolarité" in page.success[0].value
+
+
 def test_refus_sans_reponse(page):
     demander(page, "Est-ce que je serai admis à l'université ?")
     assert "prédire" in page.error[0].value

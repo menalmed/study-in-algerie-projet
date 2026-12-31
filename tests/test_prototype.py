@@ -268,3 +268,20 @@ def test_lexique_trouve_la_page_des_equivalences():
 def test_doute_signale(assistant, sans_modele, monkeypatch):
     monkeypatch.setattr(module_assistant, "pertinence", lambda *a: 0.45)
     assert "pas sûr" in assistant.repondre("Quelles pièces pour la carte de séjour ?")["courte"]
+
+
+def test_reponses_enregistrees_sans_embeddings_ni_cle(monkeypatch):
+    """Les 10 questions avec réponse donnent la réponse déjà rédigée, sans rien installer de plus."""
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setattr(llm, "SUR_LA_MACHINE", False)
+    monkeypatch.setattr(llm, "MODELE", "gpt-oss:20b")
+    assistant = Assistant(construire_passages(fiches_publiees()), rejouer=True)
+    questions = [q["question"] for q in charger_questions() if q["references"]]
+    assert len(questions) == 10
+    assert {assistant.repondre(q)["mode"] for q in questions} == {"modele"}
+
+
+def test_autre_question_va_a_la_recherche_de_secours(assistant):
+    question = "Peut-on envoyer le dossier de visa par la poste ?"
+    rejeu = Assistant(assistant.passages, rejouer=True)
+    assert rejeu.recherche.chercher(question) == assistant.recherche.chercher(question)

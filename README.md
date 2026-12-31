@@ -67,7 +67,9 @@ de l'enseignant pour un modèle équivalent, les résultats ont été obtenus av
 lancé avec Ollama sur les serveurs de GitHub, sans compte ni clé : onglet **Actions**, **Mesures**,
 **Run workflow**, puis cocher la case du modèle.
 
-Sans clé, l'assistant rejoue ces réponses depuis le cache. Pour un autre service au même format :
+Sans clé, l'assistant rejoue ces réponses depuis le cache, pour les 12 questions de l'évaluation. Si
+`requirements-sens.txt` n'est pas installé, il reprend aussi le classement hybride enregistré
+(`cache/classements.json`) : les mêmes réponses s'affichent. Pour un autre service au même format :
 `LLM_URL` (adresse) et `LLM_MODELE` (nom du modèle).
 
 Les réponses du modèle sont gardées dans `cache/llm_cache.json` : la même question ne consomme pas
@@ -119,6 +121,7 @@ recherche : les 5 passages les plus proches
 | `corpus/passages.json` | Les passages, avec leur source, leur page et leur date |
 | `corpus/lexique.json` | Les mots des étudiants et leur équivalent officiel |
 | `src/recherche.py` | Recherche par mots (BM25), par le sens (E5) et hybride, note de pertinence |
+| `cache/` | Les réponses du modèle et les classements hybrides des questions de l'évaluation |
 | `src/llm.py` | Appel au modèle commun, avec cache |
 | `src/assistant.py` | Répond, cite ou refuse |
 | `src/contradictions.py` | Affiche les valeurs différentes d'une source à l'autre et la priorité |
