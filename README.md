@@ -17,7 +17,7 @@ officiel utilisé et sa date, ou dit qu'il ne trouve pas l'information.
 |---|---|---|
 | Compte rendu 1 | Documents archivés avec leurs fiches, prototype minimal | fait |
 | Compte rendu 2 | 12 questions annotées, comparaison BM25 / embeddings, format imposé de la réponse | fait |
-| Compte rendu 3 | Interface web, comparaison avec une IA seule, rapport, présentation | interface et comparaison faites, rapport et présentation à faire |
+| Compte rendu 3 | Interface web, comparaison avec une IA seule, rapport, présentation | fait : [rapport](docs/rapport_final.pdf), [présentation](docs/presentation.pptx) |
 
 ## Installation
 
@@ -134,6 +134,7 @@ recherche : les 5 passages les plus proches
 | `evaluation/resultats_recherche.md` | Le tableau des résultats de recherche |
 | `evaluation/resultats_refus.md` | Le tableau des refus |
 | `evaluation/comparaison.md` | Notre assistant et une IA seule sur les 12 questions |
+| `docs/` | Les comptes rendus, le rapport final et la présentation |
 | `src/comparaison.py` | Pose les 12 questions au modèle seul, sans les documents |
 | `.github/workflows/mesures.yml` | Lance les tests et les mesures sur GitHub |
 | `notebooks/partie2_colab.ipynb` | Lance les mesures dans Google Colab |
